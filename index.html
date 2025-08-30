@@ -1,0 +1,906 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ChatGPT - Complete Interface</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            color: #fff;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        
+        .container {
+            width: 100%;
+            max-width: 1200px;
+            height: 90vh;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 20px;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            overflow: hidden;
+            display: flex;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+        }
+        
+        .sidebar {
+            width: 260px;
+            background: rgba(25, 25, 45, 0.7);
+            display: flex;
+            flex-direction: column;
+            border-right: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .sidebar-content {
+            flex: 1;
+            overflow-y: auto;
+            padding: 20px;
+        }
+        
+        .logo {
+            display: flex;
+            align-items: center;
+            margin-bottom: 30px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .logo i {
+            font-size: 28px;
+            color: #10a37f;
+            margin-right: 10px;
+        }
+        
+        .logo h1 {
+            font-size: 20px;
+            font-weight: 600;
+        }
+        
+        .section {
+            margin-bottom: 25px;
+        }
+        
+        .section-title {
+            font-size: 14px;
+            color: rgba(255, 255, 255, 0.6);
+            margin-bottom: 15px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        
+        .menu-item {
+            display: flex;
+            align-items: center;
+            padding: 12px 15px;
+            border-radius: 8px;
+            margin-bottom: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .menu-item:hover {
+            background: rgba(255, 255, 255, 0.1);
+        }
+        
+        .menu-item.active {
+            background: rgba(16, 163, 127, 0.2);
+        }
+        
+        .menu-item i {
+            margin-right: 12px;
+            font-size: 16px;
+        }
+        
+        .menu-item span {
+            font-size: 15px;
+        }
+        
+        .main-content {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .chat-header {
+            padding: 20px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        
+        .chat-title {
+            font-size: 18px;
+            font-weight: 600;
+        }
+        
+        .new-chat-btn {
+            background: rgba(16, 163, 127, 0.2);
+            border: 1px solid rgba(16, 163, 127, 0.4);
+            color: #fff;
+            padding: 8px 15px;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .new-chat-btn:hover {
+            background: rgba(16, 163, 127, 0.3);
+        }
+        
+        .chat-container {
+            flex: 1;
+            padding: 20px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .message {
+            max-width: 80%;
+            padding: 15px 20px;
+            margin-bottom: 15px;
+            border-radius: 18px;
+            line-height: 1.5;
+            position: relative;
+            animation: fadeIn 0.3s ease;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .user-message {
+            background: rgba(16, 163, 127, 0.3);
+            border: 1px solid rgba(16, 163, 127, 0.5);
+            align-self: flex-end;
+        }
+        
+        .ai-message {
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            align-self: flex-start;
+        }
+        
+        .message-info {
+            display: flex;
+            align-items: center;
+            margin-top: 8px;
+            font-size: 12px;
+            opacity: 0.7;
+        }
+        
+        .message-info i {
+            margin-right: 5px;
+        }
+        
+        .chat-input {
+            padding: 20px;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            display: flex;
+            align-items: center;
+        }
+        
+        .input-wrapper {
+            flex: 1;
+            position: relative;
+        }
+        
+        .chat-input-field {
+            width: 100%;
+            background: rgba(255, 255, 255, 0.07);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            padding: 15px 50px 15px 20px;
+            color: #fff;
+            font-size: 15px;
+            resize: none;
+            height: 60px;
+            transition: all 0.3s ease;
+        }
+        
+        .chat-input-field:focus {
+            outline: none;
+            border-color: rgba(16, 163, 127, 0.5);
+            background: rgba(255, 255, 255, 0.1);
+        }
+        
+        .send-button {
+            position: absolute;
+            right: 15px;
+            bottom: 15px;
+            background: transparent;
+            border: none;
+            color: #10a37f;
+            font-size: 20px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .send-button:hover {
+            transform: scale(1.1);
+        }
+        
+        .profile {
+            display: flex;
+            align-items: center;
+            padding: 15px 20px;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            cursor: pointer;
+            transition: all 0.3s ease;
+            background: rgba(25, 25, 45, 0.7);
+        }
+        
+        .profile:hover {
+            background: rgba(255, 255, 255, 0.05);
+        }
+        
+        .profile-img {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #10a37f 0%, #1a1a2e 100%);
+            margin-right: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 18px;
+        }
+        
+        .profile-info {
+            flex: 1;
+        }
+        
+        .profile-name {
+            font-size: 15px;
+            font-weight: 500;
+        }
+        
+        .profile-status {
+            font-size: 13px;
+            color: rgba(255, 255, 255, 0.6);
+        }
+        
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.7);
+            backdrop-filter: blur(5px);
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+        
+        .modal-content {
+            background: #1a1a2e;
+            width: 450px;
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+            animation: modalFade 0.3s ease;
+        }
+        
+        @keyframes modalFade {
+            from { opacity: 0; transform: scale(0.9); }
+            to { opacity: 1; transform: scale(1); }
+        }
+        
+        .modal-header {
+            padding: 20px;
+            background: #16213e;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .modal-title {
+            font-size: 18px;
+            font-weight: 600;
+        }
+        
+        .close-button {
+            background: transparent;
+            border: none;
+            color: #fff;
+            font-size: 24px;
+            cursor: pointer;
+        }
+        
+        .modal-body {
+            padding: 20px;
+        }
+        
+        .account-detail {
+            margin-bottom: 20px;
+            position: relative;
+        }
+        
+        .account-detail-label {
+            font-size: 14px;
+            color: rgba(255, 255, 255, 0.6);
+            margin-bottom: 8px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .edit-toggle {
+            color: #10a37f;
+            cursor: pointer;
+            font-size: 13px;
+            padding: 4px 8px;
+            border-radius: 4px;
+            transition: all 0.2s;
+        }
+        
+        .edit-toggle:hover {
+            background: rgba(16, 163, 127, 0.2);
+        }
+        
+        .account-detail-value {
+            font-size: 16px;
+            padding: 12px;
+            background: rgba(255, 255, 255, 0.07);
+            border-radius: 8px;
+            min-height: 44px;
+            display: flex;
+            align-items: center;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .account-detail-value.editable:hover {
+            background: rgba(255, 255, 255, 0.1);
+        }
+        
+        .account-detail-input {
+            width: 100%;
+            padding: 12px;
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(16, 163, 127, 0.5);
+            border-radius: 8px;
+            color: #fff;
+            font-size: 16px;
+        }
+        
+        .account-detail-input:focus {
+            outline: none;
+            border-color: #10a37f;
+            box-shadow: 0 0 0 2px rgba(16, 163, 127, 0.2);
+        }
+        
+        .save-button {
+            background: #10a37f;
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 500;
+            cursor: pointer;
+            width: 100%;
+            transition: all 0.3s;
+            margin-top: 10px;
+        }
+        
+        .save-button:hover {
+            background: #0d8c6d;
+        }
+        
+        .save-button:disabled {
+            background: rgba(255, 255, 255, 0.2);
+            cursor: not-allowed;
+        }
+        
+        /* Custom scrollbar for sidebar */
+        .sidebar-content::-webkit-scrollbar {
+            width: 6px;
+        }
+        
+        .sidebar-content::-webkit-scrollbar-track {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 10px;
+        }
+        
+        .sidebar-content::-webkit-scrollbar-thumb {
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 10px;
+        }
+        
+        .sidebar-content::-webkit-scrollbar-thumb:hover {
+            background: rgba(255, 255, 255, 0.3);
+        }
+        
+        /* Custom scrollbar for chat */
+        .chat-container::-webkit-scrollbar {
+            width: 8px;
+        }
+        
+        .chat-container::-webkit-scrollbar-track {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 10px;
+        }
+        
+        .chat-container::-webkit-scrollbar-thumb {
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 10px;
+        }
+        
+        .chat-container::-webkit-scrollbar-thumb:hover {
+            background: rgba(255, 255, 255, 0.3);
+        }
+        
+        @media (max-width: 768px) {
+            .container {
+                flex-direction: column;
+                height: auto;
+            }
+            
+            .sidebar {
+                width: 100%;
+                border-right: none;
+                border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+                max-height: 40vh;
+            }
+            
+            .modal-content {
+                width: 90%;
+                max-width: 400px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="sidebar">
+            <div class="sidebar-content">
+                <div class="logo">
+                    <i class="fas fa-robot"></i>
+                    <h1>ChatGPT</h1>
+                </div>
+                
+                <div class="section">
+                    <div class="section-title">CONVERSATIONS</div>
+                    <div class="menu-item active">
+                        <i class="fas fa-comments"></i>
+                        <span>General Chat</span>
+                    </div>
+                    <div class="menu-item">
+                        <i class="fas fa-code"></i>
+                        <span>Code Help</span>
+                    </div>
+                    <div class="menu-item">
+                        <i class="fas fa-lightbulb"></i>
+                        <span>Creative Ideas</span>
+                    </div>
+                    <div class="menu-item">
+                        <i class="fas fa-question-circle"></i>
+                        <span>Technical Support</span>
+                    </div>
+                    <div class="menu-item">
+                        <i class="fas fa-language"></i>
+                        <span>Language Translation</span>
+                    </div>
+                </div>
+                
+                <div class="section">
+                    <div class="section-title">TOOLS</div>
+                    <div class="menu-item">
+                        <i class="fas fa-edit"></i>
+                        <span>Edit Files</span>
+                    </div>
+                    <div class="menu-item">
+                        <i class="fab fa-java"></i>
+                        <span>Java 6.0.0</span>
+                    </div>
+                    <div class="menu-item">
+                        <i class="fas fa-code-branch"></i>
+                        <span>Code Debugger</span>
+                    </div>
+                    <div class="menu-item">
+                        <i class="fas fa-terminal"></i>
+                        <span>Terminal Access</span>
+                    </div>
+                </div>
+                
+                <div class="section">
+                    <div class="section-title">DATA SOURCES</div>
+                    <div class="menu-item">
+                        <i class="fas fa-file-alt"></i>
+                        <span>Text Files</span>
+                    </div>
+                    <div class="menu-item">
+                        <i class="fas fa-database"></i>
+                        <span>Databases</span>
+                    </div>
+                    <div class="menu-item">
+                        <i class="fas fa-cloud"></i>
+                        <span>Cloud Storage</span>
+                    </div>
+                </div>
+                
+                <div class="section">
+                    <div class="section-title">HISTORY</div>
+                    <div class="menu-item">
+                        <i class="fas fa-history"></i>
+                        <span>Previous Chats</span>
+                    </div>
+                    <div class="menu-item">
+                        <i class="fas fa-save"></i>
+                        <span>Saved Conversations</span>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="profile" id="profileButton">
+                <div class="profile-img">U</div>
+                <div class="profile-info">
+                    <div class="profile-name" id="profileName">User Account</div>
+                    <div class="profile-status">Online</div>
+                </div>
+                <i class="fas fa-chevron-down"></i>
+            </div>
+        </div>
+        
+        <div class="main-content">
+            <div class="chat-header">
+                <div class="chat-title">Chat with Assistant</div>
+                <button class="new-chat-btn">
+                    <i class="fas fa-plus"></i> New Chat
+                </button>
+            </div>
+            
+            <div class="chat-container" id="chatContainer">
+                <div class="message ai-message">
+                    Hello! I'm ChatGPT, an AI assistant. How can I help you today?
+                    <div class="message-info">
+                        <i class="fas fa-robot"></i> ChatGPT • Just now
+                    </div>
+                </div>
+                
+                <div class="message user-message">
+                    Can you help me with a programming question?
+                    <div class="message-info">
+                        <i class="fas fa-user"></i> You • Just now
+                    </div>
+                </div>
+                
+                <div class="message ai-message">
+                    Of course! I'd be happy to help with your programming question. Please go ahead and ask.
+                    <div class="message-info">
+                        <i class="fas fa-robot"></i> ChatGPT • Just now
+                    </div>
+                </div>
+            </div>
+            
+            <div class="chat-input">
+                <div class="input-wrapper">
+                    <textarea class="chat-input-field" id="messageInput" placeholder="Type your message here..." rows="1"></textarea>
+                    <button class="send-button" id="sendButton">
+                        <i class="fas fa-paper-plane"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="modal" id="accountModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <div class="modal-title">Account Details</div>
+                <button class="close-button" id="closeModal">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="account-detail">
+                    <div class="account-detail-label">
+                        <span>Username</span>
+                        <span class="edit-toggle" id="editNameToggle">Edit</span>
+                    </div>
+                    <div class="account-detail-value editable" id="nameValue">User Account</div>
+                    <input type="text" class="account-detail-input" id="nameInput" value="User Account" style="display: none;">
+                </div>
+                
+                <div class="account-detail">
+                    <div class="account-detail-label">
+                        <span>Email</span>
+                        <span class="edit-toggle" id="editEmailToggle">Edit</span>
+                    </div>
+                    <div class="account-detail-value editable" id="emailValue">user@example.com</div>
+                    <input type="email" class="account-detail-input" id="emailInput" value="user@example.com" style="display: none;">
+                </div>
+                
+                <div class="account-detail">
+                    <div class="account-detail-label">Plan</div>
+                    <div class="account-detail-value">Premium</div>
+                </div>
+                
+                <div class="account-detail">
+                    <div class="account-detail-label">Member Since</div>
+                    <div class="account-detail-value">January 2023</div>
+                </div>
+                
+                <button class="save-button" id="saveButton" style="display: none;">Save Changes</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const messageInput = document.getElementById('messageInput');
+            const sendButton = document.getElementById('sendButton');
+            const chatContainer = document.getElementById('chatContainer');
+            const profileButton = document.getElementById('profileButton');
+            const profileName = document.getElementById('profileName');
+            const accountModal = document.getElementById('accountModal');
+            const closeModal = document.getElementById('closeModal');
+            const newChatBtn = document.querySelector('.new-chat-btn');
+            
+            // Profile editing elements
+            const editNameToggle = document.getElementById('editNameToggle');
+            const editEmailToggle = document.getElementById('editEmailToggle');
+            const nameValue = document.getElementById('nameValue');
+            const nameInput = document.getElementById('nameInput');
+            const emailValue = document.getElementById('emailValue');
+            const emailInput = document.getElementById('emailInput');
+            const saveButton = document.getElementById('saveButton');
+            
+            let isEditingName = false;
+            let isEditingEmail = false;
+            let originalName = nameValue.textContent;
+            let originalEmail = emailValue.textContent;
+            
+            // Auto-resize textarea
+            messageInput.addEventListener('input', function() {
+                this.style.height = 'auto';
+                this.style.height = (this.scrollHeight) + 'px';
+            });
+            
+            // Send message function
+            function sendMessage() {
+                const message = messageInput.value.trim();
+                if (message === '') return;
+                
+                // Add user message
+                addMessage(message, 'user');
+                
+                // Clear input
+                messageInput.value = '';
+                messageInput.style.height = 'auto';
+                
+                // Simulate AI response after a short delay
+                setTimeout(() => {
+                    const aiResponse = generateAIResponse(message);
+                    addMessage(aiResponse, 'ai');
+                }, 1000);
+            }
+            
+            // Add message to chat
+            function addMessage(text, type) {
+                const messageElement = document.createElement('div');
+                messageElement.classList.add('message');
+                messageElement.classList.add(type + '-message');
+                
+                const messageText = document.createElement('div');
+                messageText.textContent = text;
+                messageElement.appendChild(messageText);
+                
+                const messageInfo = document.createElement('div');
+                messageInfo.classList.add('message-info');
+                messageInfo.innerHTML = type === 'user' ? 
+                    '<i class="fas fa-user"></i> You • Just now' : 
+                    '<i class="fas fa-robot"></i> ChatGPT • Just now';
+                
+                messageElement.appendChild(messageInfo);
+                chatContainer.appendChild(messageElement);
+                
+                // Scroll to bottom
+                chatContainer.scrollTop = chatContainer.scrollHeight;
+            }
+            
+            // Generate AI response
+            function generateAIResponse(userMessage) {
+                const responses = [
+                    "I understand you're saying: '" + userMessage + "'. How can I assist you further with this?",
+                    "Thanks for your message. I'm processing your request about '" + userMessage + "'.",
+                    "That's an interesting point about '" + userMessage + "'. Could you tell me more?",
+                    "I've received your message regarding '" + userMessage + "'. Let me help you with that.",
+                    "I'm analyzing your query about '" + userMessage + "'. Here's what I can suggest...",
+                    "Based on your message about '" + userMessage + "', I recommend the following approach.",
+                    "I'd be happy to help with '" + userMessage + "'. Here's some information that might be useful."
+                ];
+                
+                return responses[Math.floor(Math.random() * responses.length)];
+            }
+            
+            // Toggle name editing
+            editNameToggle.addEventListener('click', function(e) {
+                e.stopPropagation();
+                
+                if (isEditingName) {
+                    // Cancel editing
+                    nameInput.style.display = 'none';
+                    nameValue.style.display = 'flex';
+                    isEditingName = false;
+                    editNameToggle.textContent = 'Edit';
+                } else {
+                    // Start editing
+                    nameValue.style.display = 'none';
+                    nameInput.style.display = 'block';
+                    nameInput.focus();
+                    isEditingName = true;
+                    editNameToggle.textContent = 'Cancel';
+                    
+                    // If email is being edited, cancel it
+                    if (isEditingEmail) {
+                        emailInput.style.display = 'none';
+                        emailValue.style.display = 'flex';
+                        isEditingEmail = false;
+                        editEmailToggle.textContent = 'Edit';
+                    }
+                }
+                
+                checkSaveButton();
+            });
+            
+            // Toggle email editing
+            editEmailToggle.addEventListener('click', function(e) {
+                e.stopPropagation();
+                
+                if (isEditingEmail) {
+                    // Cancel editing
+                    emailInput.style.display = 'none';
+                    emailValue.style.display = 'flex';
+                    isEditingEmail = false;
+                    editEmailToggle.textContent = 'Edit';
+                } else {
+                    // Start editing
+                    emailValue.style.display = 'none';
+                    emailInput.style.display = 'block';
+                    emailInput.focus();
+                    isEditingEmail = true;
+                    editEmailToggle.textContent = 'Cancel';
+                    
+                    // If name is being edited, cancel it
+                    if (isEditingName) {
+                        nameInput.style.display = 'none';
+                        nameValue.style.display = 'flex';
+                        isEditingName = false;
+                        editNameToggle.textContent = 'Edit';
+                    }
+                }
+                
+                checkSaveButton();
+            });
+            
+            // Check if we need to show the save button
+            function checkSaveButton() {
+                if (isEditingName || isEditingEmail) {
+                    saveButton.style.display = 'block';
+                } else {
+                    saveButton.style.display = 'none';
+                }
+            }
+            
+            // Save changes
+            saveButton.addEventListener('click', function() {
+                if (isEditingName) {
+                    const newName = nameInput.value.trim();
+                    if (newName) {
+                        nameValue.textContent = newName;
+                        profileName.textContent = newName;
+                        originalName = newName;
+                    }
+                    nameInput.style.display = 'none';
+                    nameValue.style.display = 'flex';
+                    isEditingName = false;
+                    editNameToggle.textContent = 'Edit';
+                }
+                
+                if (isEditingEmail) {
+                    const newEmail = emailInput.value.trim();
+                    if (newEmail) {
+                        emailValue.textContent = newEmail;
+                        originalEmail = newEmail;
+                    }
+                    emailInput.style.display = 'none';
+                    emailValue.style.display = 'flex';
+                    isEditingEmail = false;
+                    editEmailToggle.textContent = 'Edit';
+                }
+                
+                saveButton.style.display = 'none';
+                
+                // Show confirmation message
+                addMessage("Profile updated successfully!", 'ai');
+            });
+            
+            // Event listeners
+            sendButton.addEventListener('click', sendMessage);
+            
+            messageInput.addEventListener('keypress', function(e) {
+                if (e.key === 'Enter' && !e.shiftKey) {
+                    e.preventDefault();
+                    sendMessage();
+                }
+            });
+            
+            // New chat button
+            newChatBtn.addEventListener('click', function() {
+                chatContainer.innerHTML = '';
+                addMessage("Hello! I'm ChatGPT, an AI assistant. How can I help you today?", 'ai');
+            });
+            
+            // Profile modal
+            profileButton.addEventListener('click', function() {
+                accountModal.style.display = 'flex';
+                
+                // Reset any editing states when opening modal
+                if (isEditingName) {
+                    nameInput.style.display = 'none';
+                    nameValue.style.display = 'flex';
+                    isEditingName = false;
+                    editNameToggle.textContent = 'Edit';
+                    nameInput.value = originalName;
+                }
+                
+                if (isEditingEmail) {
+                    emailInput.style.display = 'none';
+                    emailValue.style.display = 'flex';
+                    isEditingEmail = false;
+                    editEmailToggle.textContent = 'Edit';
+                    emailInput.value = originalEmail;
+                }
+                
+                saveButton.style.display = 'none';
+            });
+            
+            closeModal.addEventListener('click', function() {
+                accountModal.style.display = 'none';
+            });
+            
+            // Close modal when clicking outside
+            window.addEventListener('click', function(e) {
+                if (e.target === accountModal) {
+                    accountModal.style.display = 'none';
+                }
+            });
+            
+            // Make menu items clickable
+            const menuItems = document.querySelectorAll('.menu-item');
+            menuItems.forEach(item => {
+                item.addEventListener('click', function() {
+                    menuItems.forEach(i => i.classList.remove('active'));
+                    this.classList.add('active');
+                    
+                    // Update chat title based on selection
+                    const chatTitle = document.querySelector('.chat-title');
+                    chatTitle.textContent = 'Chat about ' + this.querySelector('span').textContent;
+                    
+                    // Clear chat and add new greeting
+                    chatContainer.innerHTML = '';
+                    addMessage('Hello! How can I assist you with ' + this.querySelector('span').textContent + '?', 'ai');
+                });
+            });
+        });
+    </script>
+</body>
+</html>
